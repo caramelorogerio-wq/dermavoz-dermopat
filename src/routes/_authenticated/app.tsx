@@ -9,6 +9,7 @@ import {
   Save,
   LogOut,
   Trash2,
+  Pencil,
   Sparkles,
   Loader2,
   Brain,
@@ -755,6 +756,30 @@ function AppPage() {
     } catch {
       /* silencioso */
     }
+  };
+
+  const [editarId, setEditarId] = useState<string | null>(null);
+  const [editarTermo, setEditarTermo] = useState("");
+  const [editarDe, setEditarDe] = useState("");
+
+  const guardarEdicao = async () => {
+    const termo = editarTermo.trim();
+    if (!editarId || !termo) return;
+    const de = editarDe.trim() || null;
+    const { error } = await supabase
+      .from("termos_aprendidos")
+      .update({ termo, correcao_de: de })
+      .eq("id", editarId);
+    if (error) {
+      toast.error("Não foi possível guardar a alteração.");
+      return;
+    }
+    setTermos((lista) =>
+      lista.map((t) => (t.id === editarId ? { ...t, termo, correcao_de: de } : t)),
+    );
+    setEditarId(null);
+    toast.success("Termo atualizado.");
+    void actualizarContexto();
   };
 
   const [novoTermo, setNovoTermo] = useState("");
@@ -1548,6 +1573,37 @@ function AppPage() {
                 ) : (
                   <div className="space-y-2">
                     {termos.map((termo) => (
+                      editarId === termo.id ? (
+                      <form
+                        key={termo.id}
+                        className="space-y-2 rounded-md border border-primary bg-secondary/50 p-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void guardarEdicao();
+                        }}
+                      >
+                        <Input
+                          value={editarTermo}
+                          onChange={(e) => setEditarTermo(e.target.value)}
+                          aria-label="Editar termo correto"
+                          autoFocus
+                        />
+                        <Input
+                          value={editarDe}
+                          onChange={(e) => setEditarDe(e.target.value)}
+                          placeholder="Quando ouvir… (opcional)"
+                          aria-label="Editar quando ouvir"
+                        />
+                        <div className="flex gap-2">
+                          <Button type="submit" size="sm" className="flex-1" disabled={!editarTermo.trim()}>
+                            Guardar
+                          </Button>
+                          <Button type="button" size="sm" variant="outline" className="flex-1" onClick={() => setEditarId(null)}>
+                            Cancelar
+                          </Button>
+                        </div>
+                      </form>
+                      ) : (
                       <div
                         key={termo.id}
                         className="flex items-center gap-3 rounded-md border border-border bg-secondary/50 px-3 py-2"
@@ -1572,6 +1628,20 @@ function AppPage() {
 
                         <button
                           type="button"
+                          onClick={() => {
+                            setEditarId(termo.id);
+                            setEditarTermo(termo.termo);
+                            setEditarDe(termo.correcao_de ?? "");
+                          }}
+                          className="shrink-0 text-muted-foreground transition-colors hover:text-primary"
+                          aria-label={`Editar ${termo.termo}`}
+                          title="Editar termo"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() =>
                             removerTermo(termo)
                           }
@@ -1582,6 +1652,7 @@ function AppPage() {
                           <Trash2 className="size-4" />
                         </button>
                       </div>
+                      )
                     ))}
                   </div>
                 )
