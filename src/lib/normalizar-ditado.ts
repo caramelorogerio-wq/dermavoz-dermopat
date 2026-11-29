@@ -8,6 +8,19 @@ const NUM = String.raw`\d+(?:[.,]\d+)?`;
 export function normalizarDitado(texto: string): string {
   let t = texto;
 
+  // "um"/"uma" → 1 antes de unidades, dimensões e contagens clínicas
+  const UNI = String.raw`(?:mil[ií]metros?|mm|cent[ií]metros?|cm)`;
+  const CONT = String.raw`(?:fragmentos?|pe[çc]as?|fusos?|blocos?|cortes?|n[óo]dulos?|les[ãa]o|les[õo]es|quistos?|cassetes?|l[âa]minas?)`;
+  t = t.replace(new RegExp(String.raw`\b(um|uma)\s+(?=${UNI}\b)`, "gi"), "1 ");
+  t = t.replace(new RegExp(String.raw`\b(um|uma)\s+(?=(?:por|x|vezes)\s+(?:\d|um\b|uma\b))`, "gi"), "1 ");
+  t = t.replace(new RegExp(String.raw`(\d\s+(?:por|x|vezes)\s+)(?:um|uma)\b`, "gi"), "$11");
+  t = t.replace(new RegExp(String.raw`\b(um|uma)\s+(?=${CONT}\b)`, "gi"), "1 ");
+  t = t.replace(/\b(amostra|bloco|fragmento|l[âa]mina)\s+(?:um|uma)\b/gi, "$1 1");
+
+  // Aspas ditadas
+  t = t.replace(/[\s]*\b(?:abrir|abre|abrindo)\s+aspas\b[\s,:;]*/gi, ' "');
+  t = t.replace(/[\s,]*\b(?:fechar|fecha|fechando)\s+aspas\b/gi, '" ');
+
   // Unidades
   t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*(?:mil[ií]metros?)\b/gi, "$1 mm");
   t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*(?:cent[ií]metros?)\b/gi, "$1 cm");
@@ -31,6 +44,9 @@ export function normalizarDitado(texto: string): string {
   t = t.replace(/([.,;:])(?:\s*[.,])+/g, "$1");
   t = t.replace(/[ \t]{2,}/g, " ");
   t = t.replace(/^[\s.,;:]+/, "");
+  // Aspas: sem espaços por dentro; fecha a que ficar aberta
+  t = t.replace(/"\s*([^"]*?)\s*"/g, '"$1"');
+  if ((t.match(/"/g) ?? []).length % 2 === 1) t = t.replace(/\s*([.]?)\s*$/, '"$1');
 
   // Maiúscula após ponto e no início
   t = t.replace(/(^|[.]\s+|\n)([a-zà-ÿ])/g, (_m, p, c) => p + c.toUpperCase());
