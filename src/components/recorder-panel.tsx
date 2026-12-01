@@ -58,6 +58,50 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
   const gravandoRef = useRef(false);
   const erroRef = useRef<string | null>(null);
   erroRef.current = erro;
+  const [nivel, setNivel] = useState(0);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const pararMedidor = () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    setNivel(0);
+  };
+
+  // Medidor de nível (RMS) só no navegador; não altera o áudio gravado.
+  const iniciarMedidor = (stream: MediaStream) => {
+    try {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const analisador = ctx.createAnalyser();
+      analisador.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(analisador);
+      audioCtxRef.current = ctx;
+      const dados = new Uint8Array(analisador.fftSize);
+      let suave = 0;
+      const ciclo = () => {
+        analisador.getByteTimeDomainData(dados);
+        let soma = 0;
+        for (const v of dados) {
+          const x = (v - 128) / 128;
+          soma += x * x;
+        }
+        const rms = Math.sqrt(soma / dados.length);
+        const alvo = Math.min(1, rms * 4);
+        suave = alvo > suave ? alvo : suave * 0.9 + alvo * 0.1;
+        setNivel(suave);
+        rafRef.current = requestAnimationFrame(ciclo);
+      };
+      ciclo();
+    } catch {
+      /* medidor é opcional */
+    }
+  };
+
+  useEffect(() => () => pararMedidor(), []);
 
 
   useEffect(() => {
@@ -84,7 +128,15 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          noiseSuppression: true,
+          echoCancellation: true,
+          autoGainControl: true,
+          channelCount: 1,
+        },
+      });
+      iniciarMedidor(stream);
       const mimeType = escolherMimeType();
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       chunksRef.current = [];
@@ -93,6 +145,7 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
       };
       recorder.onerror = () => {
         stream.getTracks().forEach((t) => t.stop());
+        pararMedidor();
         gravandoRef.current = false;
         setRecording(false);
         setErro("A gravação foi interrompida pelo navegador. Tente novamente.");
@@ -101,6 +154,7 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
         const type = recorder.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type });
         stream.getTracks().forEach((t) => t.stop());
+        pararMedidor();
         if (blob.size > 0) onAudio(blob, formatFromMime(type));
         else setErro("Não foi captado áudio. Verifique se o microfone correcto está selecionado.");
       };
@@ -206,6 +260,32 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
               ? `A gravar — ${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`
               : "Microfone em espera"}
           </div>
+          {recording && (
+            <div className="w-full space-y-1" data-testid="nivel-microfone">
+              <div
+                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+                role="meter"
+                aria-label="Nível do microfone"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(nivel * 100)}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] duration-75 ${
+                    nivel > 0.9 ? "bg-destructive" : nivel < 0.08 ? "bg-muted-foreground/50" : "bg-primary"
+                  }`}
+                  style={{ width: `${Math.round(nivel * 100)}%` }}
+                />
+              </div>
+              <p className="text-center text-xs text-muted-foreground">
+                {nivel < 0.08
+                  ? "Som muito baixo — aproxime-se do microfone"
+                  : nivel > 0.9
+                    ? "Som demasiado alto — afaste-se um pouco"
+                    : "Nível de som adequado"}
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
