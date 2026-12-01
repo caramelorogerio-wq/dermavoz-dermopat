@@ -451,9 +451,7 @@ export async function gerarRelatorioDocx({
             corpoAmostra(
               amostra,
               indice,
-              lista
-                .slice(0, indice)
-                .reduce((t, a) => t + Math.max(1, a.resumo?.blocos ?? 1), 0) + 1,
+              1, // cada amostra começa sempre no bloco 1
             ),
           ) as Paragraph[]),
         ],
