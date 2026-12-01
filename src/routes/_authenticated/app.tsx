@@ -66,6 +66,7 @@ import {
   transcribeAudio,
 } from "@/lib/transcribe.functions";
 import { normalizarDitado } from "@/lib/normalizar-ditado";
+import { aplicarCorreccoesDitado } from "@/lib/correccoes-ditado";
 import {
   optimizeReport,
 } from "@/lib/transcribe.functions";
@@ -186,6 +187,8 @@ function AppPage() {
   const [termos, setTermos] = useState<Termo[]>([]);
 
   const [aprendizagem, setAprendizagem] = useState(true);
+  const vocabularioDitadoRef = useRef({ termos, aprendizagem });
+  vocabularioDitadoRef.current = { termos, aprendizagem };
 
   const [configRetencao, setConfigRetencao] =
     useState<ConfiguracaoRetencao>({
@@ -521,14 +524,18 @@ function AppPage() {
       }
 
       // Remove a palavra de paragem final ("parar", "stop"…) do ditado.
-      const textoDitado = normalizarDitado(
+      const vocabularioActual = vocabularioDitadoRef.current;
+      const corrigido = aplicarCorreccoesDitado(
         resultado.text
           .replace(
             /[\s,.;:-]*\b(?:app[,\s]+)?(?:parar|para|p[aá]ra|stop|terminar|termina|fim d[eo] ditado)\s*[.!?]*\s*$/i,
             "",
           )
           .trim() || resultado.text,
+        vocabularioActual.termos,
+        vocabularioActual.aprendizagem,
       );
+      const textoDitado = normalizarDitado(corrigido.texto);
 
       // A amostra fixada quando a gravação começou tem prioridade.
       const alvoId = alvoGravacaoRef.current ?? amostraActiva.id;
@@ -549,7 +556,9 @@ function AppPage() {
 
 
       toast.success(
-        "Transcrição concluída.",
+        corrigido.substituicoes > 0
+          ? `Transcrição concluída — ${corrigido.substituicoes} substituição(ões) do vocabulário aplicada(s).`
+          : "Transcrição concluída.",
       );
 
       if (/\bamostra\b/i.test(textoDitado)) {

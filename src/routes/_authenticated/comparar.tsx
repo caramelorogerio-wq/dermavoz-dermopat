@@ -16,7 +16,16 @@ import {
 } from "@/lib/comparar.functions";
 
 export const Route = createFileRoute("/_authenticated/comparar")({
-  head: () => ({ meta: [{ title: "Comparar — DermOpat Macroscopia" }] }),
+  head: () => ({
+    meta: [
+      { title: "Comparar — DermOpat Macroscopia" },
+      { name: "description", content: "Compare transcrições e revisões de ditado dermatopatológico em português europeu." },
+      { property: "og:title", content: "Comparar — DermOpat Macroscopia" },
+      { property: "og:description", content: "Avalie diferenças de terminologia, medidas e grafia entre transcrições clínicas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CompararPage,
 });
 
