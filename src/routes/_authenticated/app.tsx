@@ -669,6 +669,10 @@ function AppPage() {
 
       setTextoOtimizado(textoCompleto(revistas));
       setAmostras(revistas);
+      void aprenderCorreccoes(
+        textoCompleto(amostras),
+        textoCompleto(revistas),
+      );
 
       toast.success(
         "Relatório otimizado. Reveja as alterações.",
@@ -750,13 +754,11 @@ function AppPage() {
     );
   };
 
-  /** Aprende as correções manuais feitas após a otimização (só termos, sem dados clínicos). */
-  const aprenderCorreccoes = async () => {
-    if (!aprendizagem || !textoOtimizado || textoOtimizado === texto) return;
-    const antes = textoOtimizado;
-    setTextoOtimizado(texto);
+  /** Aprende só os erros de ouvido que a IA corrigiu na otimização (só termos, sem dados clínicos). */
+  const aprenderCorreccoes = async (antes: string, depois: string) => {
+    if (!aprendizagem || !antes.trim() || antes === depois) return;
     try {
-      const r = await guardarCorreccoes({ data: { antes, depois: texto } });
+      const r = await guardarCorreccoes({ data: { antes, depois } });
       if (r.registados > 0) {
         toast.success(`${r.registados} correção(ões) aprendida(s).`);
         void carregar();
@@ -828,7 +830,6 @@ function AppPage() {
       return;
     }
 
-    void aprenderCorreccoes();
 
 
     try {
@@ -886,7 +887,6 @@ function AppPage() {
       return;
     }
 
-    void aprenderCorreccoes();
 
 
     await navigator.clipboard.writeText(
