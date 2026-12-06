@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { construirPistasMacroscopia } from "./pistas-macroscopia";
 
 const inputSchema = z.object({
   audioBase64: z.string().min(10),
@@ -40,7 +39,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
       body: JSON.stringify({
         audioBase64: data.audioBase64,
         format: data.format,
-        pistas: construirPistasMacroscopia(data.pistas),
+        ...(data.pistas ? { pistas: data.pistas } : {}),
       }),
     });
 

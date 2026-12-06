@@ -128,14 +128,7 @@ export const RecorderPanel = forwardRef<RecorderHandle, Props>(
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          noiseSuppression: true,
-          echoCancellation: true,
-          autoGainControl: true,
-          channelCount: 1,
-        },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       iniciarMedidor(stream);
       const mimeType = escolherMimeType();
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
