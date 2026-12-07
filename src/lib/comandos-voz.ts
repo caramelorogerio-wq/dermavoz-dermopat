@@ -380,7 +380,11 @@ export function interpretarRespostaResumo(
     return { tipo: "sair" };
 
   if (campo === "fragmentos" || campo === "blocos") {
-    const n = numeroDe(t.replace(/\s+(fragmentos?|blocos?)$/, "").trim());
+    const limpo = t
+      .replace(/^(?:sao|foram|tem|temos|e|sim|ficam|fica)\s+/, "")
+      .replace(/\s+(fragmentos?|blocos?|cassetes?|pecas?)$/, "")
+      .trim();
+    const n = numeroDe(limpo) ?? numeroDe(limpo.split(" ").find((p) => numeroDe(p) !== undefined));
     if (n !== undefined) return { tipo: "valor", resumo: { [campo]: n } };
     return null;
   }
