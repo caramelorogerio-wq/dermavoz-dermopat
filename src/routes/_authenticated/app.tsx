@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -1713,7 +1713,11 @@ function AppPage() {
               </ul>
               <p className="text-xs text-muted-foreground">
                 O ficheiro Word exportado ou o texto copiado são a única cópia existente.
+                O número da análise nunca é guardado nem enviado à IA.
               </p>
+              <Link to="/privacidade" target="_blank" className="text-xs text-primary underline">
+                Consultar a Política de Privacidade completa
+              </Link>
             </section>
 
           </div>

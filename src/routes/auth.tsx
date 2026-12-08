@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Stethoscope, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -16,12 +16,12 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Inicie sessão na DermOpat Macroscopia para ditar, guardar e consultar os seus relatórios clínicos em segurança.",
+          "Inicie sessão na DermOpat Macroscopia para ditar e exportar relatórios clínicos com zero retenção de dados.",
       },
       { property: "og:title", content: "Entrar — DermOpat Macroscopia" },
       {
         property: "og:description",
-        content: "Acesso reservado a médicos: cada conta vê apenas os seus próprios relatórios.",
+        content: "Acesso reservado a médicos: sessão efémera, sem arquivo de dados clínicos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -160,6 +160,14 @@ function AuthPage() {
           >
             {modo === "entrar" ? "Não tem conta? Registe-se" : "Já tem conta? Iniciar sessão"}
           </button>
+
+          <p className="text-center text-xs text-muted-foreground">
+            Ao entrar, aceita a{" "}
+            <Link to="/privacidade" className="underline">
+              Política de Privacidade
+            </Link>
+            . Use apenas casos fictícios, sem dados de doentes reais.
+          </p>
         </form>
       </div>
     </div>

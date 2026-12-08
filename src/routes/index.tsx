@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Grave a voz, obtenha a transcrição em português europeu com terminologia dermatopatológica e otimize o relatório com IA. Cada médico vê apenas os seus dados.",
+          "Grave a voz, obtenha a transcrição em português europeu com terminologia dermatopatológica e otimize o relatório com IA. Sessão efémera, sem arquivo de dados clínicos.",
       },
       {
         property: "og:title",
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Transcrição de voz para texto com vocabulário de dermatopatologia, revisão automática por IA e arquivo privado por médico.",
+          "Transcrição de voz para texto com vocabulário de dermatopatologia, revisão automática por IA e zero retenção de dados clínicos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +53,7 @@ function Landing() {
         </h2>
         <p className="mt-4 max-w-2xl text-muted-foreground">
           Dite o exame, obtenha a transcrição com terminologia dermatopatológica correcta e exporte
-          o texto. Os relatórios ficam guardados em privado na conta de cada médico.
+          o texto. Nada fica guardado no servidor: o ficheiro exportado é a única cópia.
         </p>
 
         <div className="mt-8">
@@ -82,16 +82,19 @@ function Landing() {
           </article>
           <article className="panel p-5">
             <ShieldCheck className="size-5 text-primary" />
-            <h3 className="mt-3 font-semibold text-foreground">Dados privados</h3>
+            <h3 className="mt-3 font-semibold text-foreground">Zero retenção</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Cada conta acede apenas aos seus doentes e relatórios.
+              O texto existe só no seu navegador e desaparece ao fechar a página.
             </p>
           </article>
         </div>
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Reveja sempre a transcrição antes de validar clinicamente.
+        Reveja sempre a transcrição antes de validar clinicamente. ·{" "}
+        <Link to="/privacidade" className="underline">
+          Política de Privacidade
+        </Link>
       </footer>
     </div>
   );
