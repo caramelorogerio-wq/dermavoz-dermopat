@@ -46,7 +46,7 @@ export function normalizarAspasDitadas(texto: string): string {
   // "fechar aspas" fecha as aspas e consome um eventual ponto final logo a
   // seguir, que passa a funcionar como separador com traço ("-") entre o
   // título e o corpo do texto.
-  const fechar = /[\s,]*\b(?:fechar|fecha|fechando)\s+aspas\b(?:\s*\.)?/gi;
+  const fechar = /[\s,]*\b(?:(?:fechar|fecha|fechando)\s+aspas|charraspas)\b(?:\s*\.)?/gi;
   /** Marcador temporário para a aspa de fecho ditada (distinta de aspas soltas). */
   const FECHAR = "\uE000";
 

@@ -36,21 +36,21 @@ export function normalizarDitado(texto: string): string {
   // (antes/depois de "por", unidades, contagens, traço ou numeração "1-").
   const NW = String.raw`(?:(?:vinte|trinta|quarenta|cinquenta)(?:\s+e\s+(?:um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove))?|zero|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezassete|dezessete|dezoito|dezanove|dezenove)`;
   // Pausas do transcritor não impedem a numeração: "dois, traço".
-  t = t.replace(new RegExp(String.raw`\b(${NW})\b(?=[\s,]+(?:tra[çc]o|trav[ée]ss[ãa]o|h[íi]fen)\b)`, "gi"), (n) => String(numeroExtenso(n)));
-  const ctxDepois = String.raw`(?=\s*(?:-|\s(?:por|x|vezes|tra[çc]o|trav[ée]ss[ãa]o|h[íi]fen)\b|\s+${UNI}\b|\s+${CONT}\b|\s+(?:gramas?|g)\b))`;
+  t = t.replace(new RegExp(String.raw`\b(${NW})\b(?=[\s,]+(?:tra[çc]os?|trav[ée]ss[ãa]o|h[íi]fen)\b)`, "gi"), (n) => String(numeroExtenso(n)));
+  const ctxDepois = String.raw`(?=\s*(?:-|\s(?:por|x|vezes|tra[çc]os?|trav[ée]ss[ãa]o|h[íi]fen)\b|\s+${UNI}\b|\s+${CONT}\b|\s+(?:gramas?|g)\b))`;
   t = t.replace(new RegExp(String.raw`\b(${NW})\b${ctxDepois}`, "gi"), (m) => String(numeroExtenso(m)));
   t = t.replace(new RegExp(String.raw`(\d\s*(?:por|x|vezes|×)\s*)(${NW})\b`, "gi"), (_m, a, n) => a + numeroExtenso(n));
   t = t.replace(new RegExp(String.raw`(\d\s*(?:por|x|vezes|×)\s*)(${NW})\b`, "gi"), (_m, a, n) => a + numeroExtenso(n));
   t = t.replace(new RegExp(String.raw`\b(amostra|bloco|fragmento|l[âa]mina|frasco|cassete|n[úu]mero)\s+(${NW})\b`, "gi"), (_m, a, n) => `${a} ${numeroExtenso(n)}`);
 
   // Traço ditado: "1 traço" → "1-"; restantes → " - "
-  t = t.replace(/(\d)\s*,?\s*\b(?:tra[çc]o|trav[ée]ss[ãa]o|h[íi]fen)\b[\s,]*/gi, "$1- ");
-  t = t.replace(/[\s,]*\b(?:tra[çc]o|trav[ée]ss[ãa]o|h[íi]fen)\b[\s,]*/gi, " - ");
+  t = t.replace(/(\d)\s*,?\s*\b(?:tra[çc]os?|trav[ée]ss[ãa]o|h[íi]fen)\b[\s,]*/gi, "$1- ");
+  t = t.replace(/[\s,]*\b(?:tra[çc]os?|trav[ée]ss[ãa]o|h[íi]fen)\b[\s,]*/gi, " - ");
   t = t.replace(/(^|\n|[.]\s+)(\d+)\s+-\s+/g, "$1$2- ");
 
   // Aspas ditadas
   t = t.replace(/[\s,]*\b(?:abrir|abre|abrindo|abra|abro|abri)\s+(?:as\s+)?aspas\b[\s,.:;]*/gi, ' "');
-  t = t.replace(/[\s,.]*\b(?:fechar|fecha|fechando|feche|fecho|fechei)\s+(?:as\s+)?aspas\b/gi, '" ');
+  t = t.replace(/[\s,.]*\b(?:(?:fechar|fecha|fechando|feche|fecho|fechei)\s+(?:as\s+)?aspas|charraspas)\b/gi, '" ');
   t = t.replace(/[\s,]*\b(?:entre\s+)?aspas\b[\s,]*/gi, ' " ');
 
   // Só identifica o número repetido num título após uma numeração explícita.

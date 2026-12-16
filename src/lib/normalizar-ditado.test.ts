@@ -38,3 +38,26 @@ test("não interpreta números gramaticais ou títulos divergentes como identifi
   assert.equal(n('dois, traço, abrir aspas dorso fechar aspas traço cilindro'), '2- "dorso" - Cilindro');
   assert.equal(n('com um aspeto avermelhado, traçado regular'), 'Com um aspeto avermelhado, traçado regular');
 });
+
+test("traços no plural preserva a identificação completa", () => {
+  assert.equal(
+    n('dois traços abrir aspas dois traços escapular esquerdo fechar aspas traço fragmento fusiforme de pele com 27 por 10 por 8 milímetros ponto'),
+    '2- "2- escapular esquerdo" - Fragmento fusiforme de pele com 27 × 10 × 8 mm.',
+  );
+});
+
+test("charraspas fecha o título sem englobar a descrição clínica", () => {
+  for (const [ditado, numero] of [["dois", 2], ["três", 3], ["doze", 12], ["vinte e dois", 22]] as const) {
+    assert.equal(
+      n(`${ditado}, traços, abrir aspas, ${ditado}, traços, sulco nasogeniano, charraspas, traço, fragmento fusiforme de pele, ponto.`),
+      `${numero}- "${numero}- sulco nasogeniano" - Fragmento fusiforme de pele.`,
+    );
+  }
+});
+
+test("hesitação no título não apaga o cabeçalho ou inventa localização", () => {
+  const resultado = n('dois traços abrir aspas dois traços hããã... escapular esquerdo charraspas traço fragmento fusiforme de pele');
+  assert.equal(resultado, '2- "2- hããã. Escapular esquerdo" - Fragmento fusiforme de pele');
+  assert.equal(n('fragmento fusiforme de pele'), 'Fragmento fusiforme de pele');
+  assert.equal(n('traçado regular e traçador'), 'Traçado regular e traçador');
+});
